@@ -61,12 +61,19 @@ img { max-width: 100%; }
   box-shadow: 0 2px 24px rgba(0, 0, 0, .12);
 }
 
-/* Chivo, letterspaced and uppercase: every label, byline and chip. */
-.mono {
-  font-family: var(--sans);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
+/* The paper's small type — nav, bylines, chips, buttons, notes — is Chivo in
+ * sentence case, the way a newspaper sets a byline or a caption. It used to be
+ * tracked capitals at nine and ten pixels, every label on the page, which is
+ * the commonest tell of a page that was generated rather than designed: tiny
+ * letterspaced caps turn up on most machine-built sites and almost no others.
+ * Lowercase needs more size than capitals to read at the same weight, so each
+ * of these is two or three pixels larger than the caps it replaced, and the
+ * tracking is gone — a hair of it (.01em) only below 12px, where Chivo's
+ * lowercase starts to close up.
+ *
+ * Capitals are kept, deliberately, in exactly two places, both of which a
+ * newspaper sets in them: the masthead and the section heads. */
+.label { font-family: var(--sans); }
 
 /* --- masthead + nav ----------------------------------------------------- */
 
@@ -76,6 +83,8 @@ img { max-width: 100%; }
   border-bottom: 3px double var(--ink);
 }
 
+/* Capitals on purpose: a nameplate is set in them. See `.label` for why
+ * nothing smaller is. */
 .masthead h1 {
   margin: 0;
   font-family: var(--sans);
@@ -94,7 +103,7 @@ img { max-width: 100%; }
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .nav-days {
@@ -103,8 +112,7 @@ img { max-width: 100%; }
   align-items: center;
   flex-wrap: wrap;
   color: var(--muted);
-  font-size: 10px;
-  letter-spacing: .08em;
+  font-size: 12.5px;
 }
 
 .nav-days > * { white-space: nowrap; }
@@ -117,14 +125,18 @@ img { max-width: 100%; }
   border: 1px solid var(--ink);
   background: var(--ink);
   color: var(--paper);
-  font-size: 10px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
 .assembled { color: var(--faint); }
 
+/* Each tool stays on one line, but the row of them may break: an article
+ * page's nav carries a link per place the story lives, and a long domain
+ * beside "Hacker News" is wider than a phone. */
 .nav-tools {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
   align-items: center;
   white-space: nowrap;
@@ -134,9 +146,9 @@ img { max-width: 100%; }
   display: flex;
   align-items: center;
   gap: 5px;
-  min-height: 19px;
+  min-height: 22px;
   padding: 3px 9px;
-  font-size: 10px;
+  font-size: 12px;
   border: 1px solid var(--rule);
   color: var(--muted);
 }
@@ -146,11 +158,16 @@ img { max-width: 100%; }
 .chip svg { width: 13px; height: 13px; display: block; }
 
 .nav-tools .link {
-  margin-left: 9px;
-  font-size: 10px;
+  font-size: 12.5px;
   border-bottom: 1px solid var(--edge);
   color: var(--ink);
 }
+
+/* A link stands further off than a chip does from the next chip. Set as a gap
+ * rather than a margin on every link, because a margin goes with the link when
+ * the row wraps and indents it off the page's edge. */
+.nav-tools .chip + .link { margin-left: 9px; }
+.nav-tools:not(:has(.chip)) { column-gap: 16px; }
 
 /* --- headlines ---------------------------------------------------------- */
 
@@ -169,13 +186,14 @@ img { max-width: 100%; }
   align-items: center;
   gap: 5px;
   font-family: var(--sans);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  font-size: 9px;
+  font-size: 11.5px;
+  letter-spacing: .01em;
   color: var(--muted);
 }
 
-.byline.top { font-size: 9.5px; letter-spacing: .16em; color: var(--accent); }
+/* The top story's byline: a size up, and in the accent — a source credit, set
+ * the way a newspaper sets one. */
+.byline.top { font-size: 12px; letter-spacing: 0; color: var(--accent); }
 .byline img { width: 13px; height: 13px; flex: none; border-radius: 2px; }
 .byline svg { width: 13px; height: 12px; flex: none; color: var(--faint); }
 .byline.top svg { color: var(--accent); }
@@ -185,7 +203,7 @@ img { max-width: 100%; }
  * source; a Hacker News story has the discussion and then the site it links
  * to, with the arrow between them. Set as plain byline type — no rule around
  * them, so a column of headlines still reads as type — and the hover inks the
- * label to say "this is a link" without underlining nine-pixel capitals. */
+ * label to say "this is a link" without underlining a byline. */
 .byline .src {
   display: inline-flex;
   align-items: center;
@@ -196,7 +214,7 @@ img { max-width: 100%; }
 }
 .byline .src:hover { color: var(--ink); }
 .byline .src:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
-.byline .arrow { color: var(--faint); letter-spacing: 0; }
+.byline .arrow { color: var(--faint); }
 .byline .meta::before { content: "· "; color: var(--faint); }
 
 .hla { display: block; }
@@ -209,9 +227,7 @@ img { max-width: 100%; }
 .btn {
   display: inline-block;
   font-family: var(--sans);
-  font-size: 10px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-size: 12.5px;
   border: 1px solid var(--ink);
   background: none;
   color: inherit;
@@ -293,6 +309,9 @@ img { max-width: 100%; }
 
 .col { display: flex; flex-direction: column; gap: 15px; }
 
+/* The section heads keep their tracked capitals, on purpose. With the
+ * masthead they are the two places a newspaper actually sets type in caps,
+ * and the only two on this page. */
 .col > h2 {
   margin: 0;
   font-family: var(--sans);
@@ -458,6 +477,8 @@ img { max-width: 100%; }
   gap: 14px;
 }
 
+.subs-kicker { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+
 .subs-head h1 { margin: 6px 0 0; font-size: 34px; line-height: 1.1;
                 font-weight: 700; letter-spacing: -.015em; }
 
@@ -474,23 +495,27 @@ img { max-width: 100%; }
 
 .sub img { width: 32px; height: 32px; margin: 3px; }
 .sub .name { font-size: 16.5px; font-weight: 700; line-height: 1.2; }
-.sub .line { font-family: var(--sans); font-size: 9px; letter-spacing: .1em;
-             text-transform: uppercase; color: var(--faint); margin-top: 4px; }
-.sub .tags { display: flex; gap: 6px; align-items: center; }
+.sub .line { font-family: var(--sans); font-size: 11.5px; letter-spacing: .01em;
+             color: var(--faint); margin-top: 4px; }
+
+/* A tag is one word or phrase and never breaks inside: the section list at the
+ * head of the page used to split "Machine Learning" over two lines on a phone,
+ * half of it outside its own border. The row of them wraps instead. */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 .tag {
   font-family: var(--sans);
-  font-size: 9px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  padding: 4px 8px;
+  font-size: 11.5px;
+  letter-spacing: .01em;
+  padding: 3px 8px;
   border: 1px solid var(--rule);
   color: var(--muted);
+  white-space: nowrap;
 }
 
-.note { font-family: var(--sans); font-size: 10px; letter-spacing: .1em;
-        text-transform: uppercase; color: var(--faint); margin-top: 22px; }
-.note.small { font-size: 9px; color: var(--ghost); margin-top: 8px; }
+.note { font-family: var(--sans); font-size: 12.5px; line-height: 1.45;
+        color: var(--faint); margin-top: 22px; }
+.note.small { font-size: 11.5px; letter-spacing: .01em; color: var(--ghost); margin-top: 8px; }
 
 /* --- preview drawer ----------------------------------------------------- */
 

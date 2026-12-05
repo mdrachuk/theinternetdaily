@@ -976,10 +976,18 @@ else; `xelatex` (TeX Live with `texlive-xetex`, `texlive-latex-extra`,
 Everything visual lives in [`tid/templates/style.css`](tid/templates/style.css),
 inlined into every page.
 
-- Two faces: Libre Caslon Text for reading, Chivo for the masthead, bylines
-  and every uppercase label. Both fall back to a stack that keeps the page
-  correctly proportioned when the webfonts never arrive — the normal case on
-  an e-ink reader with no connection.
+- Two faces: Libre Caslon Text for reading, Chivo for the masthead, the
+  section heads and the small type — nav, bylines, filter chips, buttons,
+  notes. Both fall back to a stack that keeps the page correctly proportioned
+  when the webfonts never arrive — the normal case on an e-ink reader with no
+  connection.
+- The small type is in sentence case, untracked, at 11.5–12.5px: a byline
+  reads "Hacker News → github.com · 12 min", the way a newspaper prints a
+  credit. Only the masthead and the section heads are set in capitals, because
+  those are the two places a newspaper uses them. Tiny letterspaced capitals
+  on every label were the old look here, and they are the single most reliable
+  sign of a page that was generated rather than designed. The reasoning is in
+  the comment on `.label` in the stylesheet; the sizes are on each rule.
 - One palette, at the top of the file as custom properties: paper `#fbfaf7`,
   ink `#16150f`, one rust accent `#9a4a26` on the top bylines, and five greys
   for rules.

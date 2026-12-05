@@ -2,7 +2,7 @@
 {% block title %}Sources — The Internet Daily{% endblock %}
 
 {% block body %}
-    <nav class="nav mono">
+    <nav class="nav label">
       <div class="nav-days">
         <a class="step" href="/">← Back to the edition</a>
         {%- if fetched_at %}<span class="assembled">Last gathered {{ fetched_at|human_time }}</span>{% endif %}
@@ -15,7 +15,7 @@
     <div class="subs">
       <div class="subs-head">
         <div>
-          <div class="mono" style="font-size:9.5px;color:var(--muted)">Your subscriptions</div>
+          <div class="subs-kicker">Your subscriptions</div>
           <h1>{{ sources|length }} source{{ '' if sources|length == 1 else 's' }}, {{ sections|length }} section{{ '' if sections|length == 1 else 's' }}</h1>
         </div>
         <div class="tags">

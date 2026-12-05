@@ -3,7 +3,7 @@
 {% block title %}The Internet Daily — {{ edition.date|human_date }}{% endblock %}
 
 {% block body %}
-    <nav class="nav mono">
+    <nav class="nav label">
       <div class="nav-days">
         {%- if prev %}<a class="step" href="{{ prev.href }}" rel="prev" id="nav-prev">← {{ prev.label }}</a>
         {%- else %}<span class="step off">← Earliest edition</span>{% endif %}
@@ -81,7 +81,7 @@
 {% block after %}
 <div class="scrim" id="preview" hidden>
   <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="pv-title">
-    <div class="drawer-head mono">
+    <div class="drawer-head label">
       <div class="byline top" id="pv-byline"></div>
       <button class="drawer-close" type="button" aria-label="Close preview">✕</button>
     </div>
