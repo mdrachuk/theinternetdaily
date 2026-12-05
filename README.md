@@ -993,8 +993,8 @@ inlined into every page.
   notes. Both fall back to a stack that keeps the page correctly proportioned
   when the webfonts never arrive — the normal case on an e-ink reader with no
   connection.
-- The small type is in sentence case, untracked, at 11.5–12.5px: a byline
-  reads "Hacker News → github.com · 12 min", the way a newspaper prints a
+- The small type is in sentence case, with next to no tracking (.01em at
+  most), at 11.5–12.5px: a byline reads "Hacker News → github.com · 12 min", the way a newspaper prints a
   credit. Only the masthead and the section heads are set in capitals, because
   those are the two places a newspaper uses them. Tiny letterspaced capitals
   on every label were the old look here, and they are the single most reliable

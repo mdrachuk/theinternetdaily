@@ -133,6 +133,25 @@
       e.stopPropagation();
     }, true);
 
+    // Tab walks out of the list, past its last entry, into the page behind —
+    // where Enter on a headline opened the drawer beneath a list still open
+    // over it. Leaving the list by keyboard closes it, as a tap outside does.
+    // Focus landing on the head that opened it is the browser's own toggle,
+    // and that already closes it.
+    list.addEventListener("focusout", function (e) {
+      if (e.relatedTarget && !list.contains(e.relatedTarget) &&
+          !e.relatedTarget.classList.contains("sec-switch") &&
+          list.matches(":popover-open")) list.hidePopover();
+    });
+
+    // Turn a phone to landscape and the page is past the phone breakpoint,
+    // where the list is display:none — open but invisible, swallowing taps.
+    // Close it when the screen stops being a phone's.
+    var phone = window.matchMedia && window.matchMedia("(max-width: 619px)");
+    if (phone && phone.addEventListener) phone.addEventListener("change", function (m) {
+      if (!m.matches && list.matches(":popover-open")) list.hidePopover();
+    });
+
     // The link does the jump — it is a real #anchor — so all that is left is
     // to close the list and, once the page has moved, put focus where it went.
     list.addEventListener("click", function (e) {
