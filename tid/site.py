@@ -202,6 +202,53 @@ def _filters(edition: Edition, active: str | None, base: str) -> list[dict]:
     return chips
 
 
+# Ids the edition page already spends on its own furniture, so a section that
+# happens to be called "Preview" cannot take the drawer's. `top` is here
+# because the browser treats `#top` as the head of the page whether or not
+# anything carries the id, and the section list's "Front page" relies on that.
+_PAGE_IDS = frozenset({
+    "top", "sections", "preview", "nav-prev", "nav-next",
+    "pv-byline", "pv-title", "pv-image", "pv-dek", "pv-read", "pv-links",
+})
+
+
+def slug(name: str) -> str:
+    """A section's name as a fragment: `Machine Learning` → `machine-learning`.
+    Letters outside ASCII are kept — a paper gathered in Ukrainian has its
+    sections in Ukrainian, and `#наука` is a perfectly good anchor."""
+    return re.sub(r"[\W_]+", "-", name.casefold()).strip("-") or "section"
+
+
+def _contents(edition: Edition) -> dict[str, list[dict]]:
+    """Every section of the page with an id of its own, in the order it is
+    printed: the front columns, then the bands below the fold.
+
+    A topic that leads a column on the front usually turns up again below the
+    fold, under the same name, with the stories the column had no room for.
+    The band is the topic's home — every topic below the fold has one — so it
+    takes the plain slug and the column is `front-` it: `#science` is the
+    science band in every edition that has one, and `#front-science` its
+    column on the front. Names that still slug alike are told apart by a
+    number, the second becoming `-2`."""
+    taken = set(_PAGE_IDS)
+
+    def ids(secs: list, prefix: str) -> list[dict]:
+        out = []
+        for sec in secs:
+            base = sid = prefix + slug(sec.name)
+            n = 1
+            while sid in taken:
+                n += 1
+                sid = f"{base}-{n}"
+            taken.add(sid)
+            out.append({"id": sid, "name": sec.name})
+        return out
+
+    # Bands first: theirs are the plain slugs, the ones worth keeping stable.
+    bands = ids(edition.below, "")
+    return {"cols": ids(edition.sections, "front-"), "bands": bands}
+
+
 def render_edition(
     edition: Edition,
     *,
@@ -218,6 +265,7 @@ def render_edition(
         edition=edition,
         prev=prev,
         next=next,
+        contents=_contents(edition),
         filters=_filters(edition, medium, base),
         empty_note=empty_note or (
             "The first ingest has not finished. It gathers and summarizes "

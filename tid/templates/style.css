@@ -405,6 +405,135 @@ img { max-width: 100%; }
 .stacks .hlt { font-size: 17.5px; line-height: 1.16; font-weight: 700; }
 .stacks .byline { margin-bottom: 5px; }
 
+/* --- the section you are in, on a phone --------------------------------- */
+
+/* On a phone the paper is one long column, and a reader thumbing down it
+ * used to lose track of whose stories they were reading — the head of the
+ * section had gone off the top a dozen headlines ago — with no way to get to
+ * another section but scrolling for it. So below 620px each section's head
+ * sticks to the top of the screen while its section is on it, and the next
+ * section's head pushes it off: sticky inside its own <section>, which is all
+ * it takes, as long as nothing between it and the page clips overflow (none
+ * of .wrap, .paper, .front, .cols or .band does; keep it that way). The head
+ * is also a button that opens the list of every section (`.sections`).
+ *
+ * Everywhere else the head is the plain heading it always was. The button is
+ * printed beside the plain name and shown instead of it only on a phone's
+ * screen, and only where the browser has popovers — the list is one — so an
+ * older reader gets the name, and a working switcher or none, never a button
+ * that does nothing. Nothing here waits on hover: the "All sections" mark is
+ * always inked, for a thumb and for e-ink. */
+.sec-switch, .sections { display: none; }
+
+@media screen and (max-width: 619px) {
+  /* The paper behind the head, so stories scroll under it rather than through
+   * it, and its rule comes along. The 14px of air above the name is pulled
+   * back out of the space before the section, so the head sits exactly where
+   * it did until it sticks. Under the preview drawer (50), over the stories. */
+  .col > h2, .band > h2 {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--paper);
+    padding-top: 14px;
+  }
+  .col > h2 { margin-top: -14px; }
+  .band { padding-top: 12px; }
+
+  /* A jump to `#science` lands with the head exactly at the top of the screen,
+   * its air included, the way it looks once stuck. A band's head starts 12px
+   * into the band, a column's 14px above its column. */
+  .col { scroll-margin-top: 14px; }
+  .band { scroll-margin-top: -12px; }
+
+  @supports selector(:popover-open) {
+    .sec-name { display: none; }
+
+    /* The whole head is the button, air and all: a thumb-sized target, though
+     * the name in it is set at nine and a half pixels. */
+    .sec-switch {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      width: 100%;
+      margin: -14px 0 0;
+      padding: 14px 0 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    /* Extend the target down over the head's own padding to its rule. */
+    .sec-switch { margin-bottom: -5px; padding-bottom: 5px; }
+    .sec-switch:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+
+    /* Set solid, so the larger type beside the name does not deepen the head. */
+    .sec-more {
+      flex: none;
+      line-height: 1;
+      font-size: 11.5px;
+      font-weight: 400;
+      letter-spacing: .01em;
+      text-transform: none;
+      color: var(--muted);
+    }
+
+    /* The list drops from the top edge over the head that opened it, the
+     * page dimmed behind it as it is behind the preview drawer. A tap on the
+     * dimmed page closes it; so does Escape. */
+    .sections:popover-open {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      width: auto;
+      max-height: 80vh;
+      margin: 0;
+      padding: 6px var(--pad) 8px;
+      overflow: auto;
+      border: 0;
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 6px 30px rgba(0, 0, 0, .28);
+    }
+    .sections::backdrop { background: rgba(22, 21, 15, .42); }
+  }
+
+  /* Two groups — the front page and its columns, then the bands below the
+   * fold — each under a small head, with a row per section tall enough to hit
+   * with a thumb. The section the reader is in is set bold with an ink bar,
+   * which reads on e-ink as well as it does in colour; a screen reader hears
+   * it as the current location. */
+  .sections ol { margin: 0; padding: 0; list-style: none; }
+  .sections > ol > li > a,
+  .sections-group {
+    display: block;
+    padding: 12px 0 7px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--ink);
+  }
+  .sections li li + li { border-top: 1px solid var(--hair); }
+  .sections li li a {
+    display: block;
+    padding: 11px 0;
+    font-size: 15px;
+    color: var(--body);
+  }
+  .sections li li a[aria-current] {
+    font-weight: 700;
+    color: var(--ink);
+    padding-left: 10px;
+    box-shadow: inset 3px 0 var(--ink);
+  }
+  .sections a:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
+}
+
 /* --- the empty paper ---------------------------------------------------- */
 
 .empty { padding: 60px var(--pad) 70px; text-align: center; }
@@ -614,5 +743,9 @@ img { max-width: 100%; }
   body { background: #fff; }
   .wrap { padding: 0; }
   .paper { box-shadow: none; width: 100%; }
-  .nav, .lead-actions, .scrim { display: none !important; }
+  .nav, .lead-actions, .scrim, .sec-switch, .sections { display: none !important; }
+  /* The phone's sticky heads are screen-only already; this keeps a printed
+   * head plain whatever width the printer reports. */
+  .sec-name { display: inline !important; }
+  .col > h2, .band > h2 { position: static; }
 }

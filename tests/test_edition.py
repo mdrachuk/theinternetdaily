@@ -182,7 +182,7 @@ def test_a_bands_photograph_is_printed_with_the_story_it_belongs_to():
     assert all(s.image == s.top.image for s in banded)
 
     bands = [b.partition("</section>")[0]
-             for b in site.render_edition(e).split('<section class="band">')[1:]]
+             for b in site.render_edition(e).split('<section class="band"')[1:]]
     shown = [b for b in bands if 'class="photo"' in b]
     assert len(shown) == len(banded)
     for band, html in zip(banded, shown):

@@ -297,6 +297,16 @@ the chips in the byline go straight to those places. A middle or modifier
 click on the title, or a paper read with scripting off, goes straight to the
 source.
 
+On a phone the paper is one long column, so each section's head stays at the
+top of the screen while you are in that section, until the next one pushes it
+off. Tapping it opens a list of every section — the front page and its
+columns, then the bands below the fold — with the one you are in marked;
+choosing one jumps there. Each section has an anchor named for it, so
+`/#science` opens the paper at the science band and `/#front-science` at its
+column on the front. The list is a plain popover of links: Escape or a tap
+outside closes it, and it works with scripting off. On a tablet or wider, and
+in print, the heads are plain headings.
+
 **The article page** (`/e/{key}/a/{id}`) — the whole body as extracted from
 the source, set in one measure with generous leading. Code fences and inline
 backticks come through in monospace; TeX (`$x = y$`, `$$\int f$$`,
