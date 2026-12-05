@@ -404,7 +404,7 @@ def _source_rows(in_edition: dict[str, int] | None = None) -> list[dict]:
             "url": url,
             "section": s.get("section") or name,
             "medium": s.get("medium") or "read",
-            "window": f"gathers last {hours}h" if hours else "gathers whole feed",
+            "window": f"Gathers last {hours}h" if hours else "Gathers whole feed",
             "rate": (f"{counts[name]} in the latest edition"
                      if counts.get(name) else ""),
             "icon": icons.icon_url(url),

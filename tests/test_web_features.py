@@ -17,6 +17,7 @@ lifespan — so importing or exercising the app never starts a scheduler.
 from __future__ import annotations
 
 import os
+import re
 import stat
 from pathlib import Path
 from unittest import mock
@@ -26,6 +27,7 @@ import pytest
 
 import tid.edition as ed
 import tid.jobs as jobs
+import tid.site as site
 import tid.web as web
 
 
@@ -320,3 +322,115 @@ async def test_post_prepare_enqueues_the_prepare_job(clean_env):
         r = await c.post("/prepare")
     assert r.status_code == 202 and r.json() == {"status": "started"}
     assert q.calls == [("prepare", "prepare")]
+
+
+# --- a phone's section heads, and the list they open ------------------------
+#
+# On a phone each section head sticks to the top of the screen and opens a
+# list of every section of the edition. The sticking is CSS and cannot be
+# seen from here; what can is the markup it stands on — an id per section,
+# and a list whose links are those ids, in the order the page prints them.
+
+def _article(n: int, section: str) -> dict:
+    return {
+        "id": f"{n:016x}", "title": f"Headline {n}",
+        "url": f"https://example.test/{n}", "source": "Source",
+        "section": section, "summary": "A two-sentence lede.",
+        "text": "word " * 300, "iso_date": "2026-08-12",
+    }
+
+
+def _paper(names: list[str], per: int = 12) -> ed.Edition:
+    arts = [_article(i, names[i % len(names)]) for i in range(per * len(names))]
+    return ed.build(arts, key="k" * 24, date="2026-08-30",
+                    built_at="2026-08-30T06:00:00+00:00")
+
+
+def _sections(html: str) -> list[tuple[str, str, str]]:
+    """(kind, id, name) for every section on the page, in page order."""
+    return re.findall(
+        r'<section class="(col|band)" id="([^"]+)">\s*<h2><span class="sec-name">([^<]*)</span>',
+        html)
+
+
+def _listed(html: str) -> list[tuple[str, str]]:
+    """(href, text) for every link in the section list, in its order."""
+    nav = re.search(r'<nav class="sections label" id="sections" popover[^>]*>(.*?)</nav>',
+                    html, re.S)
+    assert nav, "the edition carries no section list"
+    return re.findall(r'<a href="([^"]+)">([^<]*)</a>', nav.group(1))
+
+
+NAMES = ["Science", "Machine Learning", "C++", "C", "Preview", "Наука",
+         "World", "Sport"]
+
+
+def test_every_section_has_an_id_of_its_own():
+    e = _paper(NAMES)
+    html = site.render_edition(e)
+    secs = _sections(html)
+    assert len(secs) == len(e.sections) + len(e.below)
+    assert [n for k, _, n in secs if k == "col"] == [s.name for s in e.sections]
+    assert [n for k, _, n in secs if k == "band"] == [s.name for s in e.below]
+
+    every_id = re.findall(r'\bid="([^"]+)"', html)
+    assert len(every_id) == len(set(every_id)), "an id is used twice on the page"
+
+
+def test_section_ids_come_from_their_names():
+    """The band is the topic's home and takes the plain slug; its column on
+    the front is `front-` it. Names that slug alike are numbered, and none
+    takes an id the page already spends on its own furniture."""
+    ids = {(k, n): i for k, i, n in _sections(site.render_edition(_paper(NAMES)))}
+    assert ids["band", "Science"] == "science"
+    assert ids["col", "Science"] == "front-science"
+    assert ids["band", "Machine Learning"] == "machine-learning"
+    assert ids["band", "Наука"] == "наука", "a name outside ASCII keeps its letters"
+    assert {ids["band", "C++"], ids["band", "C"]} == {"c", "c-2"}
+    assert ids["band", "Preview"] == "preview-2", "#preview is the drawer's"
+
+
+def test_the_section_list_carries_every_section_in_page_order():
+    html = site.render_edition(_paper(NAMES))
+    secs = _sections(html)
+    listed = _listed(html)
+    assert listed[0] == ("#top", "Front page")
+    assert listed[1:] == [(f"#{i}", n) for _, i, n in secs]
+
+
+def test_every_section_head_opens_the_list_and_keeps_its_plain_name():
+    """With no popovers, or none of the stylesheet, the head is still the
+    section's name; the button beside it is the phone's way to the list."""
+    e = _paper(NAMES)
+    html = site.render_edition(e)
+    heads = re.findall(r"<h2>(.*?)</h2>", html, re.S)
+    switches = [h for h in heads if 'class="sec-switch"' in h]
+    assert len(switches) == len(e.sections) + len(e.below)
+    for h in switches:
+        assert 'type="button"' in h
+        assert 'popovertarget="sections"' in h
+        assert 'aria-controls="sections"' in h
+        assert h.startswith('<span class="sec-name">')
+
+
+def test_a_paper_with_no_sections_prints_no_section_list():
+    html = site.render_edition(ed.build([], key="k" * 24, date="2026-08-30",
+                                        built_at="2026-08-30T06:00:00+00:00"))
+    assert 'id="sections"' not in html
+    assert 'class="sec-switch"' not in html
+
+
+async def test_the_served_front_page_carries_the_section_list(client, monkeypatch):
+    """The same list through the app: the page `/` serves jumps by anchor."""
+    e = _paper(["Science", "World", "Sport"])
+
+    async def current():
+        return e
+
+    monkeypatch.setattr(web, "_current_edition", current)
+    monkeypatch.setattr(web.archive, "readable", lambda _dir: [])
+    r = await client.get("/")
+    assert r.status_code == 200
+    secs = _sections(r.text)
+    assert {i for _, i, _ in secs} >= {"science", "world", "sport"}
+    assert _listed(r.text)[1:] == [(f"#{i}", n) for _, i, n in secs]

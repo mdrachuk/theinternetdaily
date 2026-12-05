@@ -133,8 +133,9 @@ async def fetch_icon(
 
 # --- medium glyphs --------------------------------------------------------
 
-# Drawn to sit on the baseline next to 9px uppercase type, in the same weight
-# as the favicon beside them. `currentColor` so they inherit the byline colour.
+# Drawn to sit on the baseline next to the byline's small sentence-case type,
+# in the same weight as the favicon beside them. `currentColor` so they
+# inherit the byline colour.
 _GLYPHS = {
     # Ruled lines: the "this is text" mark. Only the filter row uses it — a
     # byline on a written article says `read` by having no glyph at all, which

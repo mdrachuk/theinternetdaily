@@ -297,6 +297,18 @@ the chips in the byline go straight to those places. A middle or modifier
 click on the title, or a paper read with scripting off, goes straight to the
 source.
 
+On a phone the paper is one long column, so each section's head stays at the
+top of the screen while you are in that section, until the next one pushes it
+off. Tapping it opens a list of every section — the front page and its
+columns, then the bands below the fold — with the one you are in marked;
+choosing one jumps there. Each section has an anchor named for it, so
+`/#science` opens the paper at the science band and `/#front-science` at its
+column on the front. The list is a plain popover of links: Escape, its ✕ or a
+tap outside closes it. With scripting off it still opens and the links still
+jump, but the list stays open after a choice, and a tap outside also follows
+the headline under it — close it with the ✕ or Escape. On a tablet or wider, and
+in print, the heads are plain headings.
+
 **The article page** (`/e/{key}/a/{id}`) — the whole body as extracted from
 the source, set in one measure with generous leading. Code fences and inline
 backticks come through in monospace; TeX (`$x = y$`, `$$\int f$$`,
@@ -976,10 +988,18 @@ else; `xelatex` (TeX Live with `texlive-xetex`, `texlive-latex-extra`,
 Everything visual lives in [`tid/templates/style.css`](tid/templates/style.css),
 inlined into every page.
 
-- Two faces: Libre Caslon Text for reading, Chivo for the masthead, bylines
-  and every uppercase label. Both fall back to a stack that keeps the page
-  correctly proportioned when the webfonts never arrive — the normal case on
-  an e-ink reader with no connection.
+- Two faces: Libre Caslon Text for reading, Chivo for the masthead, the
+  section heads and the small type — nav, bylines, filter chips, buttons,
+  notes. Both fall back to a stack that keeps the page correctly proportioned
+  when the webfonts never arrive — the normal case on an e-ink reader with no
+  connection.
+- The small type is in sentence case, with next to no tracking (.01em at
+  most), at 11.5–12.5px: a byline reads "Hacker News → github.com · 12 min", the way a newspaper prints a
+  credit. Only the masthead and the section heads are set in capitals, because
+  those are the two places a newspaper uses them. Tiny letterspaced capitals
+  on every label were the old look here, and they are the single most reliable
+  sign of a page that was generated rather than designed. The reasoning is in
+  the comment on `.label` in the stylesheet; the sizes are on each rule.
 - One palette, at the top of the file as custom properties: paper `#fbfaf7`,
   ink `#16150f`, one rust accent `#9a4a26` on the top bylines, and five greys
   for rules.

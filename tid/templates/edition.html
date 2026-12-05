@@ -2,8 +2,18 @@
 {% from "_macros.html" import byline, headline, photo %}
 {% block title %}The Internet Daily — {{ edition.date|human_date }}{% endblock %}
 
+{#- A section's head. On a phone it sticks to the top of the screen while its
+    section is on it, and the button in it opens the list of every section
+    (`#sections`, printed once, below). The name is printed twice — once
+    plain, once as the button — and the stylesheet shows exactly one: the
+    button only on a phone, and only in a browser that has popovers, so
+    everywhere else the head is the plain heading it always was. #}
+{% macro section_head(name) -%}
+<h2><span class="sec-name">{{ name }}</span><button class="sec-switch" type="button" popovertarget="sections" aria-controls="sections"><span>{{ name }}</span><span class="sec-more label">All sections<span aria-hidden="true"> ▾</span></span></button></h2>
+{%- endmacro %}
+
 {% block body %}
-    <nav class="nav mono">
+    <nav class="nav label">
       <div class="nav-days">
         {%- if prev %}<a class="step" href="{{ prev.href }}" rel="prev" id="nav-prev">← {{ prev.label }}</a>
         {%- else %}<span class="step off">← Earliest edition</span>{% endif %}
@@ -44,8 +54,8 @@
         {%- if edition.sections %}
         <div class="cols cols-{{ edition.sections|length }}">
           {%- for sec in edition.sections %}
-          <section class="col">
-            <h2>{{ sec.name }}</h2>
+          <section class="col" id="{{ contents.cols[loop.index0].id }}">
+            {{ section_head(sec.name) }}
             {{ headline(sec.top, edition.key, cls="col-top", dek=True) }}
             {%- if sec.image %}{{ photo(sec.image) }}{% endif %}
             {%- for it in sec.rest %}{{ headline(it, edition.key, cls="col-item") }}{% endfor %}
@@ -57,8 +67,8 @@
     </div>
 
     {%- for sec in edition.below %}
-    <section class="band">
-      <h2>{{ sec.name }}</h2>
+    <section class="band" id="{{ contents.bands[loop.index0].id }}">
+      {{ section_head(sec.name) }}
       <div class="band-grid{% if not sec.rest %} solo{% endif %}">
         {#- The photograph belongs to the top story, so it is printed with it.
             Loose in the grid it would claim a track of its own; loose in
@@ -79,9 +89,50 @@
 {% endblock %}
 
 {% block after %}
+{%- if contents.cols or contents.bands %}
+{#- Every section of the edition, as plain #anchors, opened from any section
+    head on a phone. A popover rather than a <details> in each head: one list
+    serves every head instead of a copy per section riding along inside each
+    sticky heading, and the browser supplies what a disclosure would need
+    script for — Escape and a tap outside close it, focus goes back to the
+    head that opened it, and the button reports itself expanded. With
+    scripting off the head still opens the list and the links still jump, but
+    the list stays open over the section it jumped to — only script can close
+    a popover from a link — and a tap on the dimmed page closes it and also
+    follows whatever headline is under the tap. Hence the ✕, which closes it
+    without script and gives a screen reader something to close it with too.
+    app.js marks where the reader is, closes the list once they have chosen,
+    and keeps a tap outside from going through to the page.
+    Two groups, because a topic on the front usually has a band of the same
+    name below the fold: "Science" twice in one list means nothing, "Science"
+    under the front page and again under below the fold does. #}
+<nav class="sections label" id="sections" popover aria-label="Sections">
+  <button class="sections-close" type="button" popovertarget="sections" popovertargetaction="hide" aria-label="Close sections">✕</button>
+  <ol>
+    <li><a href="#top">Front page</a>
+      {%- if contents.cols %}
+      <ol>
+        {%- for c in contents.cols %}
+        <li><a href="#{{ c.id }}">{{ c.name }}</a></li>
+        {%- endfor %}
+      </ol>
+      {%- endif %}
+    </li>
+    {%- if contents.bands %}
+    <li><span class="sections-group">Below the fold</span>
+      <ol>
+        {%- for c in contents.bands %}
+        <li><a href="#{{ c.id }}">{{ c.name }}</a></li>
+        {%- endfor %}
+      </ol>
+    </li>
+    {%- endif %}
+  </ol>
+</nav>
+{%- endif %}
 <div class="scrim" id="preview" hidden>
   <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="pv-title">
-    <div class="drawer-head mono">
+    <div class="drawer-head label">
       <div class="byline top" id="pv-byline"></div>
       <button class="drawer-close" type="button" aria-label="Close preview">✕</button>
     </div>
