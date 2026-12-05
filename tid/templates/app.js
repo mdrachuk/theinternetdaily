@@ -103,8 +103,17 @@
     list.addEventListener("toggle", function (e) {
       var open = e.newState === "open";
       if (head) head.setAttribute("aria-expanded", open ? "true" : "false");
+      // Focus the reader's own entry, and bring it into view: on a day with
+      // a dozen bands below the fold the list runs past its 80vh and scrolls,
+      // and a reader in one of the last bands would otherwise open it on the
+      // front page's columns, their entry and its focus ring out of sight.
+      // preventScroll stays, so the page behind does not move; the list is
+      // fixed, so scrollIntoView only scrolls the list itself.
       var mark = open && list.querySelector("[aria-current]");
-      if (mark) mark.focus({ preventScroll: true });
+      if (mark) {
+        mark.focus({ preventScroll: true });
+        mark.scrollIntoView({ block: "nearest" });
+      }
     });
 
     // A tap outside closes the list, and that is all it should do. The
@@ -130,7 +139,10 @@
       var a = e.target.closest("a");
       if (!a) return;
       list.hidePopover();
-      var to = document.getElementById(a.hash.slice(1));
+      // The id as written, not `a.hash`, which comes back percent-encoded: a
+      // section named in Cyrillic would find no element and send focus to the
+      // masthead, at the top of the page the reader just left.
+      var to = document.getElementById(a.getAttribute("href").slice(1));
       var land = to ? to.querySelector(".sec-switch") : document.querySelector(".masthead a");
       if (land) setTimeout(function () { land.focus({ preventScroll: true }); }, 0);
     });

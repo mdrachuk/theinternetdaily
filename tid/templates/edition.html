@@ -95,14 +95,19 @@
     serves every head instead of a copy per section riding along inside each
     sticky heading, and the browser supplies what a disclosure would need
     script for — Escape and a tap outside close it, focus goes back to the
-    head that opened it, and the button reports itself expanded. It needs no
-    script at all: with scripting off the head still opens the list and the
-    links still jump. app.js only marks where the reader is, and closes the
-    list once they have chosen.
+    head that opened it, and the button reports itself expanded. With
+    scripting off the head still opens the list and the links still jump, but
+    the list stays open over the section it jumped to — only script can close
+    a popover from a link — and a tap on the dimmed page closes it and also
+    follows whatever headline is under the tap. Hence the ✕, which closes it
+    without script and gives a screen reader something to close it with too.
+    app.js marks where the reader is, closes the list once they have chosen,
+    and keeps a tap outside from going through to the page.
     Two groups, because a topic on the front usually has a band of the same
     name below the fold: "Science" twice in one list means nothing, "Science"
     under the front page and again under below the fold does. #}
 <nav class="sections label" id="sections" popover aria-label="Sections">
+  <button class="sections-close" type="button" popovertarget="sections" popovertargetaction="hide" aria-label="Close sections">✕</button>
   <ol>
     <li><a href="#top">Front page</a>
       {%- if contents.cols %}

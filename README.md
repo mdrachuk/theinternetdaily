@@ -303,8 +303,10 @@ off. Tapping it opens a list of every section — the front page and its
 columns, then the bands below the fold — with the one you are in marked;
 choosing one jumps there. Each section has an anchor named for it, so
 `/#science` opens the paper at the science band and `/#front-science` at its
-column on the front. The list is a plain popover of links: Escape or a tap
-outside closes it, and it works with scripting off. On a tablet or wider, and
+column on the front. The list is a plain popover of links: Escape, its ✕ or a
+tap outside closes it. With scripting off it still opens and the links still
+jump, but the list stays open after a choice, and a tap outside also follows
+the headline under it — close it with the ✕ or Escape. On a tablet or wider, and
 in print, the heads are plain headings.
 
 **The article page** (`/e/{key}/a/{id}`) — the whole body as extracted from

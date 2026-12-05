@@ -532,6 +532,26 @@ img { max-width: 100%; }
     box-shadow: inset 3px 0 var(--ink);
   }
   .sections a:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
+
+  /* The ✕, in the corner of the "Front page" row, as on the preview drawer.
+   * With script a choice or a tap outside closes the list and this is only a
+   * spare; with scripting off it is the one way to put the list away without
+   * a tap on the page going through to the headline under it. Its target
+   * runs the depth of that row and well into the margin. */
+  .sections-close {
+    position: absolute;
+    top: 6px;
+    right: calc(var(--pad) - 14px);
+    padding: 11px 14px 6px 24px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.2;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .sections-close:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
 }
 
 /* --- the empty paper ---------------------------------------------------- */
